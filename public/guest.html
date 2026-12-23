@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script>document.documentElement.classList.add('guest-pending', 'page-loading');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="./assets/css/core/page-loading.css?v=1">
+  <script src="./assets/js/core/page-loading.js?v=1"></script>
+  <script src="./assets/js/core/service-worker-client.js?v=1" defer></script>
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#111111">
+  <title>تصريح ضيف · عمارة ٤٢</title>
+  <link rel="icon" href="./assets/icons/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./assets/css/pages/guest.css">
+</head>
+<body>
+  <main>
+    <h1>تصريح ضيف</h1>
+    <p id="status" role="status" aria-live="polite">جارٍ التحقق من صلاحية الرابط…</p>
+    <button class="switch" id="gateSwitch" type="button" role="switch" aria-checked="false" aria-label="طلب فتح أو إغلاق البوابة" disabled></button>
+    <p id="expiry" hidden></p>
+  </main>
+  <script src="./assets/js/core/supabase-config.js" defer></script>
+  <script src="./assets/js/guest/guest-pass-page.js?v=3" defer></script>
+</body>
+</html>

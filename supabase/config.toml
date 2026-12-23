@@ -1,0 +1,30 @@
+project_id = "bedaya"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000"]
+
+[auth.email]
+enabled = true
+enable_confirmations = true
+double_confirm_changes = true
+secure_password_change = true
+
+[functions.guest-passes]
+verify_jwt = false
+
+[functions.family-invitations]
+verify_jwt = false
+

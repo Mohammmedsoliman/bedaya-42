@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script>document.documentElement.dataset.authRoute = 'resident'; document.documentElement.classList.add('auth-pending', 'page-loading');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="./assets/css/core/page-loading.css?v=1">
+  <script src="./assets/js/core/page-loading.js?v=1"></script>
+  <script src="./assets/js/core/service-worker-client.js?v=1" defer></script>
+  <title>عمارة ٤٢ · كمبوند بداية</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="./assets/icons/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="mask-icon" href="./assets/icons/safari-pinned-tab.svg" color="#17183B">
+  <meta name="theme-color" content="#111111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="عمارة ٤٢">
+  <link rel="stylesheet" href="./assets/css/core/fonts.css">
+  <script src="./assets/vendor/lucide.js" defer></script>
+  <script src="./assets/vendor/supabase.js" defer></script>
+  <script src="./assets/js/core/supabase-config.js" defer></script>
+  <script src="./assets/js/core/auth-guard.js?v=7" defer></script>
+  <script src="./assets/js/resident/notifications.js" defer></script>
+  <link rel="stylesheet" href="./assets/css/pages/index.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="appLayout" class="app-layout active">
+    <aside class="sidebar" aria-label="القائمة الجانبية">
+      <div>
+        <div class="sidebar-brand">
+          <div class="topbar-logo">
+            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 27V13L16 5L27 13V27"/>
+              <path d="M12 27V17H20V27"/>
+            </svg>
+          </div>
+          <div>
+            <div class="topbar-title">عمارة ٤٢</div>
+            <div class="topbar-sub">كمبوند بداية</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button class="side-btn active" data-screen="home">
+            <span class="side-btn-left">
+              <i data-lucide="home" style="width:18px;height:18px;stroke-width:1.85;"></i>
+              <span>الرئيسية</span>
+            </span>
+          </button>
+          <a class="side-btn" href="payments.html" aria-label="المدفوعات">
+            <span class="side-btn-left">
+              <i data-lucide="credit-card" style="width:18px;height:18px;stroke-width:1.85;"></i>
+              <span>المدفوعات</span>
+            </span>
+          </a>
+          <button class="side-btn" data-screen="stats">
+            <span class="side-btn-left">
+              <i data-lucide="bar-chart-2" style="width:18px;height:18px;stroke-width:1.85;"></i>
+              <span>الإحصائيات</span>
+            </span>
+          </button>
+          <button class="side-btn" data-screen="activity">
+            <span class="side-btn-left">
+              <i data-lucide="history" style="width:18px;height:18px;stroke-width:1.85;"></i>
+              <span>السجل</span>
+            </span>
+          </button>
+          <button class="side-btn" data-screen="alerts">
+            <span class="side-btn-left">
+              <i data-lucide="bell" style="width:18px;height:18px;stroke-width:1.85;"></i>
+              <span>التنبيهات</span>
+            </span>
+            <span class="side-dot" id="sideAlertDot"></span>
+          </button>
+          <button class="side-btn" data-screen="profile">
+            <span class="side-btn-left">
+              <i data-lucide="user" style="width:18px;height:18px;stroke-width:1.85;"></i>
+              <span>الحساب</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div style="padding:0 8px;">
+          <div style="font-size:13px;font-weight:700;" id="sidebarUserName">جاري تحميل الحساب...</div>
+          <div style="font-size:12px;color:var(--muted);" id="sidebarUserUnit">شقة 402 · عمارة 42</div>
+        </div>
+        <button class="pill-btn-ghost" id="sideLogoutBtn" style="height:42px;font-size:13px;">
+          <i data-lucide="log-out" style="width:16px;height:16px;stroke-width:1.85;"></i>
+          <span>تسجيل الخروج</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="topbar-logo">
+            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 27V13L16 5L27 13V27"/>
+              <path d="M12 27V17H20V27"/>
+            </svg>
+          </div>
+          <div>
+            <div class="topbar-title">عمارة ٤٢</div>
+            <div class="topbar-sub">كمبوند بداية</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="theme-toggle-btn" id="headerThemeBtn" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">
+            <i data-lucide="moon" style="width:19px;height:19px;stroke-width:1.9;"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-container">
+        <!-- HOME SCREEN -->
+        <section id="screen-home" class="screen active" aria-label="الرئيسية">
+          <div class="greeting-row">
+            <div>
+              <div class="greeting-small">أهلاً بك</div>
+              <div class="greeting-name" id="homeGreetingName">جاري تحميل الحساب...</div>
+              <div class="greeting-meta" id="homeGreetingMeta">عمارة 42</div>
+            </div>
+            <svg class="arch-illus" viewBox="0 0 120 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12 72H108" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M26 72V28L60 10L94 28V72" fill="var(--surface)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <rect x="46" y="42" width="28" height="30" rx="6" fill="var(--surface-subtle)" stroke="currentColor" stroke-width="1.6"/>
+              <line x1="60" y1="42" x2="60" y2="72" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="55" cy="57" r="1.8" fill="currentColor"/>
+              <circle cx="65" cy="57" r="1.8" fill="currentColor"/>
+            </svg>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Primary Gate Control Card -->
+            <div class="card-stack">
+              <div class="card">
+                <div class="hero-top">
+                  <div class="hero-label-wrap">
+                    <div class="hero-icon-box">
+                      <i data-lucide="door-closed" id="homeGateIcon" style="width:22px;height:22px;stroke-width:1.85;"></i>
+                    </div>
+                    <div>
+                      <div class="hero-title">البوابة الرئيسية</div>
+                      <div class="hero-sub" id="homeStatusText">غير متصل بالبوابة</div>
+                    </div>
+                  </div>
+                  <span class="status-badge" id="homeStatusBadge">
+                    <span class="status-dot"></span>
+                    <span id="homeStatusBadgeText">غير متصل</span>
+                  </span>
+                </div>
+
+                <!-- RESTORED SPLIT PILL-IN-PILL BUTTON -->
+                <button type="button" class="gate-pill-track" id="homeGatePill" aria-label="التحكم بالبوابة غير متاح" disabled>
+                  <span class="gate-pill-fill">
+                    <span id="homeGateBtnText">التحكم غير متاح</span>
+                    <span class="gate-btn-icon" id="homeGateBtnIcon">
+                      <i data-lucide="arrow-left" style="width:18px;height:18px;stroke-width:2.1;"></i>
+                    </span>
+                  </span>
+                  <span class="gate-pill-meta" id="homeGateMeta">غير متصل</span>
+                </button>
+              </div>
+
+              <!-- Quick Shortcuts Bento Grid -->
+              <div class="bento-grid">
+                <button class="bento-card" id="openGuestBtn">
+                  <div class="bento-top">
+                    <i data-lucide="qr-code" style="width:21px;height:21px;stroke-width:1.85;"></i>
+                    <label class="switch" onclick="event.stopPropagation();">
+                      <input type="checkbox" id="guestQuickToggle" aria-label="تفعيل أو إيقاف كل تصاريح الضيوف" title="تفعيل أو إيقاف كل تصاريح الضيوف" disabled>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div>
+                    <div class="bento-title">تصاريح الضيوف</div>
+                    <div class="bento-sub" id="guestCountSub">جارٍ تحميل التصاريح...</div>
+                  </div>
+                </button>
+
+                <button class="bento-card" id="openFamilyBtn">
+                  <div class="bento-top">
+                    <i data-lucide="users" style="width:21px;height:21px;stroke-width:1.85;"></i>
+                    <label class="switch" onclick="event.stopPropagation();">
+                      <input type="checkbox" id="familyQuickToggle" disabled>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div>
+                    <div class="bento-title">أفراد العائلة</div>
+                    <div class="bento-sub" id="familyCountSub">جاري التحميل...</div>
+                  </div>
+                </button>
+
+                <button class="bento-card" id="goGuideCard">
+                  <div class="bento-top">
+                    <i data-lucide="phone-call" style="width:21px;height:21px;stroke-width:1.85;color:var(--muted);"></i>
+                  </div>
+                  <div>
+                    <div class="bento-title">أرقام مهمة</div>
+                    <div class="bento-sub">دليل العمارة والخدمات</div>
+                  </div>
+                </button>
+
+                <button class="bento-card" id="goStatsCard">
+                  <div class="bento-top">
+                    <i data-lucide="bar-chart-2" style="width:21px;height:21px;stroke-width:1.85;color:var(--muted);"></i>
+                  </div>
+                  <div>
+                    <div class="bento-title">مرات الفتح اليوم</div>
+                    <div class="bento-sub" id="todayOpensSub">لا توجد بيانات فعلية</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Recent Activity Card on Desktop/Tablet -->
+            <div class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                <div>
+                  <div style="font-size:16px;font-weight:800;">أحدث العمليات</div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:2px;">البوابة الرئيسية</div>
+                </div>
+                <button class="btn-mini" id="viewAllActivityBtn">عرض الكل</button>
+              </div>
+              <div id="homeRecentActivity"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATISTICS SCREEN (repurposed from التحكم) -->
+        <section id="screen-stats" class="screen" aria-label="الإحصائيات">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">الإحصائيات</h2>
+              <p class="screen-sub">مرات ومواعيد فتح البوابة الرئيسية</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">إجمالي مرات الفتح اليوم</div>
+              <div class="kpi-value" id="kpiToday">—</div>
+              <div class="kpi-sub">لا يوجد اتصال بسجل البوابة</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">إجمالي مرات الفتح هذا الأسبوع</div>
+              <div class="kpi-value" id="kpiWeek">—</div>
+              <div class="kpi-sub">لا يوجد اتصال بسجل البوابة</div>
+            </div>
+            <div class="kpi-card kpi-wide">
+              <div class="kpi-label">أكثر وقت استخداماً</div>
+              <div class="kpi-value" style="font-size:20px;margin-top:8px;">—</div>
+              <div class="kpi-sub">لا توجد بيانات فعلية</div>
+            </div>
+          </div>
+
+          <div class="card" role="status" style="text-align:center;color:var(--muted);">
+            بيانات حركة البوابة غير متاحة حتى يتم ربط نظام البوابة الفعلي.
+          </div>
+        </section>
+
+        <!-- ACTIVITY HISTORY SCREEN -->
+        <section id="screen-activity" class="screen" aria-label="السجل">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">السجل</h2>
+              <p class="screen-sub">العمليات الزمنية للبوابة الرئيسية</p>
+            </div>
+          </div>
+
+          <div class="card" id="activityList" role="status"></div>
+        </section>
+
+        <!-- ALERTS SCREEN -->
+        <section id="screen-alerts" class="screen" aria-label="التنبيهات">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">التنبيهات</h2>
+              <p class="screen-sub">إشعارات الإدارة داخل التطبيق</p>
+            </div>
+            <button class="btn-mini" id="markReadBtn">قراءة الكل</button>
+          </div>
+
+          <div class="card" id="alertsList"></div>
+        </section>
+
+        <!-- PROFILE SCREEN -->
+        <section id="screen-profile" class="screen" aria-label="الحساب">
+          <div class="screen-header">
+            <div>
+              <h2 class="screen-title">الحساب</h2>
+              <p class="screen-sub">الملف الشخصي وإعدادات الأمان</p>
+            </div>
+          </div>
+
+          <div class="desktop-only-grid">
+            <div class="card-stack">
+              <div class="card profile-head">
+                <div class="avatar" id="profileAvatar">—</div>
+                <div>
+                  <div style="font-size:18px;font-weight:800;" id="profileUserName">جاري تحميل الحساب...</div>
+                  <div style="font-size:13px;color:var(--muted);margin-top:2px;" id="profileUserMeta">شقة 402 · عمارة 42 · كمبوند بداية</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="list-row">
+                  <div class="list-left">
+                    <div class="list-icon"><i data-lucide="bell" style="width:18px;height:18px;stroke-width:1.85;"></i></div>
+                    <span class="list-title">تنبيهات حركة البوابة (غير متاحة)</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="prefNotif" disabled>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="list-row">
+                  <div class="list-left">
+                    <div class="list-icon" id="profileThemeIconBox"><i data-lucide="moon" style="width:18px;height:18px;stroke-width:1.85;"></i></div>
+                    <span class="list-title">الوضع الداكن</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="prefDark">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-stack">
+              <div class="card">
+                <div style="font-size:16px;font-weight:800;margin-bottom:14px;">تغيير كلمة المرور</div>
+                <form id="passChangeForm" style="display:flex;flex-direction:column;gap:10px;">
+                  <input class="field-input" id="currentPassword" type="password" placeholder="كلمة المرور الحالية" autocomplete="current-password" required>
+                  <input class="field-input" id="newPassword" type="password" placeholder="كلمة المرور الجديدة" autocomplete="new-password" minlength="6" required>
+                  <button type="submit" class="pill-btn-primary" style="height:46px;font-size:14px;">حفظ التغيير</button>
+                </form>
+              </div>
+
+              <button class="pill-btn-ghost" id="signOutBtn">
+                <i data-lucide="log-out" style="width:17px;height:17px;stroke-width:1.85;"></i>
+                <span>تسجيل الخروج</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <button class="nav-btn active" data-screen="home" aria-label="الرئيسية">
+        <i data-lucide="home" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>الرئيسية</span>
+      </button>
+      <a class="nav-btn" href="payments.html" aria-label="المدفوعات">
+        <i data-lucide="credit-card" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>المدفوعات</span>
+      </a>
+      <button class="nav-btn" data-screen="stats" aria-label="الإحصائيات">
+        <i data-lucide="bar-chart-2" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>الإحصائيات</span>
+      </button>
+      <button class="nav-btn" data-screen="activity" aria-label="السجل">
+        <i data-lucide="history" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>السجل</span>
+      </button>
+      <button class="nav-btn" data-screen="alerts" aria-label="التنبيهات">
+        <i data-lucide="bell" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>التنبيهات</span>
+        <span class="nav-dot" id="alertNavDot"></span>
+      </button>
+      <button class="nav-btn" data-screen="profile" aria-label="الحساب">
+        <i data-lucide="user" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>الحساب</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Guest Access Modal/Sheet -->
+  <div class="sheet-backdrop" id="guestSheet" role="dialog" aria-modal="true" aria-label="تصاريح الضيوف">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3>تصاريح الضيوف</h3>
+        <button class="btn-mini" data-close="guestSheet">إغلاق</button>
+      </div>
+      <div style="margin-bottom:16px;">
+        <a href="gustes.html" class="pill-btn-primary" style="text-decoration:none;height:46px;font-size:14px;">
+          <i data-lucide="user-plus" style="width:18px;height:18px;stroke-width:2;"></i>
+          <span>إضافة ضيف جديد</span>
+        </a>
+      </div>
+      <div id="guestList"></div>
+    </div>
+  </div>
+
+  <!-- Family Members Modal/Sheet -->
+  <div class="sheet-backdrop" id="familySheet" role="dialog" aria-modal="true" aria-label="أفراد العائلة">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3>أفراد العائلة</h3>
+        <button class="btn-mini" data-close="familySheet">إغلاق</button>
+      </div>
+      <div style="margin-bottom:16px;">
+        <a href="family.html" class="pill-btn-primary" style="text-decoration:none;height:46px;font-size:14px;">
+          <i data-lucide="user-plus" style="width:18px;height:18px;stroke-width:2;"></i>
+          <span>إضافة فرد عيلة جديد</span>
+        </a>
+      </div>
+      <div id="familyList"></div>
+    </div>
+  </div>
+
+  <script src="./assets/js/resident/guest-modal.js?v=3" defer></script>
+  <script src="./assets/js/pages/index.js?v=6" defer></script>
+</body>
+</html>

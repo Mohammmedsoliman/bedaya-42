@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-auth-route="resident">
+<head>
+  <script>document.documentElement.classList.add('auth-pending', 'page-loading');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="./assets/css/core/page-loading.css?v=1">
+  <script src="./assets/js/core/page-loading.js?v=1"></script>
+  <script src="./assets/js/core/service-worker-client.js?v=1" defer></script>
+  <title>صيانة العمارة والاشتراكات · عمارة ٤٢</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg?v=2">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#111111">
+  <link rel="stylesheet" href="./assets/css/core/fonts.css">
+  <link rel="stylesheet" href="./assets/css/pages/index.css">
+  <link rel="stylesheet" href="./assets/css/pages/payments.css">
+  <script src="./assets/vendor/lucide.js" defer></script>
+  <script src="./assets/vendor/supabase.js" defer></script>
+  <script src="./assets/js/core/supabase-config.js" defer></script>
+  <script src="./assets/js/core/auth-guard.js?v=7" defer></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-layout active">
+    <aside class="sidebar" aria-label="القائمة الجانبية">
+      <div>
+        <div class="sidebar-brand">
+          <div class="topbar-logo">
+            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 27V13L16 5L27 13V27"/>
+              <path d="M12 27V17H20V27"/>
+            </svg>
+          </div>
+          <div>
+            <div class="topbar-title">عمارة ٤٢</div>
+            <div class="topbar-sub">كمبوند بداية</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="التنقل الرئيسي">
+          <a class="side-btn" href="index.html?screen=home">
+            <span class="side-btn-left"><i data-lucide="home" aria-hidden="true" style="width:18px;height:18px;stroke-width:1.85;"></i><span>الرئيسية</span></span>
+          </a>
+          <a class="side-btn active" href="payments.html" aria-current="page">
+            <span class="side-btn-left"><i data-lucide="credit-card" aria-hidden="true" style="width:18px;height:18px;stroke-width:1.85;"></i><span>المدفوعات</span></span>
+          </a>
+          <a class="side-btn" href="index.html?screen=stats">
+            <span class="side-btn-left"><i data-lucide="bar-chart-2" aria-hidden="true" style="width:18px;height:18px;stroke-width:1.85;"></i><span>الإحصائيات</span></span>
+          </a>
+          <a class="side-btn" href="index.html?screen=activity">
+            <span class="side-btn-left"><i data-lucide="history" aria-hidden="true" style="width:18px;height:18px;stroke-width:1.85;"></i><span>السجل</span></span>
+          </a>
+          <a class="side-btn" href="index.html?screen=alerts">
+            <span class="side-btn-left"><i data-lucide="bell" aria-hidden="true" style="width:18px;height:18px;stroke-width:1.85;"></i><span>التنبيهات</span></span>
+          </a>
+          <a class="side-btn" href="index.html?screen=profile">
+            <span class="side-btn-left"><i data-lucide="user" aria-hidden="true" style="width:18px;height:18px;stroke-width:1.85;"></i><span>الحساب</span></span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div style="padding:0 8px;">
+          <div style="font-size:13px;font-weight:700;" id="sidebarUserName">جاري تحميل الحساب...</div>
+          <div style="font-size:12px;color:var(--muted);" id="sidebarUserUnit">عمارة ٤٢</div>
+        </div>
+        <button class="pill-btn-ghost" id="sideLogoutBtn" style="height:42px;font-size:13px;">
+          <i data-lucide="log-out" aria-hidden="true" style="width:16px;height:16px;stroke-width:1.85;"></i>
+          <span>تسجيل الخروج</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <div class="page-wrap">
+        <header class="page-header">
+          <div class="header-left">
+            <a href="index.html" class="icon-btn" aria-label="العودة للرئيسية" title="العودة للرئيسية">
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </a>
+            <div>
+              <h1 class="page-title">صيانة العمارة والاشتراكات</h1>
+              <p class="page-sub">متابعة وديعة الصيانة الشهرية · عمارة ٤٢</p>
+            </div>
+          </div>
+
+          <button type="button" class="icon-btn" id="themeBtn" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">
+            <i data-lucide="moon" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <section id="view-resident" class="view-section active" aria-label="حالة سداد الساكن">
+          <div class="card">
+            <div class="hero-status">
+              <div>
+                <div style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px;" id="resUnitLabel">جارٍ تحميل بيانات الشقة…</div>
+                <div class="amount-big" id="resFeeAmount">—</div>
+              </div>
+              <span class="status-chip paid" id="resStatusChip">
+                <span class="status-dot"></span>
+                <span id="resStatusText">جارٍ التحميل</span>
+              </span>
+            </div>
+
+            <div class="info-banner" id="resBanner">
+              <i data-lucide="clock" id="resBannerIcon" aria-hidden="true" style="width:19px;height:19px;flex-shrink:0;margin-top:2px;color:var(--muted);"></i>
+              <div id="resBannerText">جارٍ تحميل حالة السداد من قاعدة البيانات…</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-size:16px;font-weight:800;margin-bottom:4px;">تفاصيل المستحقات</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">تفصيل مصاريف الشهر الحالي</div>
+            <div id="residentPaymentBreakdown" aria-live="polite">
+              <p class="payments-empty">جارٍ تحميل تفاصيل المستحقات…</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="history-card-heading">
+              <div>
+                <div style="font-size:16px;font-weight:800;margin-bottom:4px;">كشف الحساب وسجل المدفوعات</div>
+                <div style="font-size:12px;color:var(--muted);">آخر 12 دورة فوترة مسجلة كحد أقصى</div>
+              </div>
+              <button type="button" class="payments-print-btn" id="printStatementBtn" disabled>
+                <i data-lucide="printer" aria-hidden="true" style="width:15px;height:15px;"></i>
+                <span>طباعة كشف الحساب</span>
+              </button>
+            </div>
+            <div class="statement-summary" aria-label="ملخص كشف الحساب">
+              <div class="statement-total">
+                <span>المسدّد في الفترات المعروضة</span>
+                <strong id="statementPaidTotal">—</strong>
+              </div>
+              <div class="statement-total due">
+                <span>المستحق في الفترات المعروضة</span>
+                <strong id="statementDueTotal">—</strong>
+              </div>
+            </div>
+            <div id="residentHistoryList" aria-live="polite">
+              <p class="payments-empty">جارٍ تحميل سجل المدفوعات…</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+        <a class="nav-btn" href="index.html?screen=home" aria-label="الرئيسية">
+          <i data-lucide="home" aria-hidden="true" style="width:20px;height:20px;stroke-width:1.9;"></i><span>الرئيسية</span>
+        </a>
+        <a class="nav-btn active" href="payments.html" aria-label="المدفوعات" aria-current="page">
+          <i data-lucide="credit-card" aria-hidden="true" style="width:20px;height:20px;stroke-width:1.9;"></i><span>المدفوعات</span>
+        </a>
+        <a class="nav-btn" href="index.html?screen=stats" aria-label="الإحصائيات">
+          <i data-lucide="bar-chart-2" aria-hidden="true" style="width:20px;height:20px;stroke-width:1.9;"></i><span>الإحصائيات</span>
+        </a>
+        <a class="nav-btn" href="index.html?screen=activity" aria-label="السجل">
+          <i data-lucide="history" aria-hidden="true" style="width:20px;height:20px;stroke-width:1.9;"></i><span>السجل</span>
+        </a>
+        <a class="nav-btn" href="index.html?screen=alerts" aria-label="التنبيهات">
+          <i data-lucide="bell" aria-hidden="true" style="width:20px;height:20px;stroke-width:1.9;"></i><span>التنبيهات</span>
+        </a>
+        <a class="nav-btn" href="index.html?screen=profile" aria-label="الحساب">
+          <i data-lucide="user" aria-hidden="true" style="width:20px;height:20px;stroke-width:1.9;"></i><span>الحساب</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+
+  <section id="paymentPrintDocument" class="payment-print-document" aria-hidden="true"></section>
+
+  <script src="./assets/js/pages/payment.js?v=6" defer></script>
+</body>
+</html>

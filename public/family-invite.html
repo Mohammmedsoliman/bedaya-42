@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script>document.documentElement.classList.add('page-loading');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="./assets/css/core/page-loading.css?v=1">
+  <script src="./assets/js/core/page-loading.js?v=1"></script>
+  <script src="./assets/js/core/service-worker-client.js?v=1" defer></script>
+  <title>قبول دعوة العائلة · عمارة ٤٢</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="./assets/icons/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg?v=2">
+  <meta name="theme-color" content="#111111">
+  <link rel="stylesheet" href="./assets/css/core/fonts.css">
+  <link rel="stylesheet" href="./assets/css/pages/family.css">
+  <script src="./assets/js/core/supabase-config.js" defer></script>
+</head>
+<body>
+  <main class="page-wrap invite-page">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">دعوة للانضمام إلى شقة</h1>
+        <p class="page-sub">عمارة ٤٢ · كمبوند بداية</p>
+      </div>
+    </header>
+
+    <section class="card" aria-label="قبول دعوة العائلة">
+      <div id="inviteStatus" class="invite-status" role="status">جارٍ التحقق من صلاحية الدعوة...</div>
+      <div id="inviteDetails" class="invite-details" hidden>
+        <div class="invite-detail-row"><span>الاسم</span><strong id="inviteeName"></strong></div>
+        <div class="invite-detail-row"><span>رقم الشقة</span><strong id="inviteUnit"></strong></div>
+        <div class="invite-detail-row"><span>نوع العضوية</span><strong id="inviteMemberType"></strong></div>
+      </div>
+
+      <form id="acceptInviteForm" class="invite-form" hidden>
+        <p class="card-sub">أنشئ كلمة مرورك الخاصة. لا تشاركها مع صاحب الدعوة.</p>
+        <div>
+          <label class="field-label" for="invitePassword">كلمة المرور</label>
+          <input class="field-input" id="invitePassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" required>
+        </div>
+        <div>
+          <label class="field-label" for="invitePasswordConfirm">تأكيد كلمة المرور</label>
+          <input class="field-input" id="invitePasswordConfirm" type="password" minlength="6" maxlength="128" autocomplete="new-password" required>
+        </div>
+        <div id="inviteError" class="step-error" role="alert"></div>
+        <button type="submit" class="pill-btn-primary" id="acceptInviteButton">إنشاء الحساب وقبول الدعوة</button>
+      </form>
+
+      <div id="inviteSuccess" class="invite-success" hidden>
+        <h2 class="card-title">تم إنشاء حسابك</h2>
+        <p id="inviteSuccessText" class="card-sub"></p>
+        <a class="pill-btn-primary invite-login-link" id="inviteLoginLink" href="./auth.html">الانتقال لتسجيل الدخول</a>
+      </div>
+    </section>
+  </main>
+  <script src="./assets/js/pages/family-invite.js" defer></script>
+</body>
+</html>

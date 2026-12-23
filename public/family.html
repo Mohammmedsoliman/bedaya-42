@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script>document.documentElement.dataset.authRoute = 'resident'; document.documentElement.classList.add('auth-pending', 'page-loading');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="./assets/css/core/page-loading.css?v=1">
+  <script src="./assets/js/core/page-loading.js?v=1"></script>
+  <script src="./assets/js/core/service-worker-client.js?v=1" defer></script>
+  <title>إدارة العائلة · عمارة ٤٢</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="./assets/icons/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="mask-icon" href="./assets/icons/safari-pinned-tab.svg" color="#17183B">
+  <meta name="theme-color" content="#111111">
+  <link rel="stylesheet" href="./assets/css/core/fonts.css">
+  <script src="./assets/vendor/lucide.js" defer></script>
+  <script src="./assets/vendor/supabase.js" defer></script>
+  <script src="./assets/js/core/supabase-config.js" defer></script>
+  <script src="./assets/js/core/auth-guard.js?v=7" defer></script>
+  <script src="./assets/js/resident/notifications.js" defer></script>
+  <link rel="stylesheet" href="./assets/css/pages/family.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="page-wrap">
+    <header class="page-header">
+      <div class="header-left">
+        <a href="index.html" class="icon-btn" aria-label="العودة للرئيسية" title="العودة للرئيسية">
+          <i data-lucide="arrow-right" style="width:19px;height:19px;stroke-width:2;"></i>
+        </a>
+        <div>
+          <h1 class="page-title">أفراد العائلة</h1>
+        </div>
+      </div>
+
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">
+        <i data-lucide="moon" style="width:19px;height:19px;stroke-width:1.9;"></i>
+      </button>
+    </header>
+
+    <section class="card" aria-label="الأعضاء الحاليين">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
+        <div>
+          <div class="card-title" style="margin-bottom:2px;">الأعضاء المسجلون</div>
+          <div class="card-sub" style="margin-bottom:0;" id="familyCountLabel">جاري تحميل الأعضاء...</div>
+        </div>
+        <button type="button" class="header-add-btn" id="openWizardBtn" hidden>
+          <i data-lucide="user-plus" style="width:16px;height:16px;stroke-width:2.1;"></i>
+          <span>إضافة فرد جديد</span>
+        </button>
+      </div>
+      <div id="familyList"></div>
+    </section>
+
+    <p class="card-sub family-role-note" id="familyRoleNote" hidden>
+      إنشاء دعوات الأعضاء متاح للحساب الأساسي المسجل للشقة.
+    </p>
+
+    <section class="card" id="familyInvitationHistoryCard" aria-label="سجل الدعوات" hidden>
+      <h2 class="card-title">سجل الدعوات</h2>
+      <p class="card-sub">تظل الدعوات المنتهية أو المستخدمة محفوظة هنا كسجل.</p>
+      <div id="familyInvitationHistory"></div>
+    </section>
+  </div>
+
+  <div class="wizard-overlay" id="addWizardOverlay" role="dialog" aria-modal="true" aria-label="إضافة فرد عائلة جديد" tabindex="-1">
+    <div class="wizard-topbar">
+      <button type="button" class="icon-btn" id="closeWizardBtn" aria-label="إغلاق">
+        <i data-lucide="x" style="width:19px;height:19px;stroke-width:2;"></i>
+      </button>
+      <div class="wizard-topbar-title">إضافة عضو جديد · عمارة ٤٢</div>
+      <div class="wizard-topbar-spacer" aria-hidden="true"></div>
+    </div>
+
+    <div class="wizard-card">
+      <div class="step-progress-wrap">
+        <div class="step-progress-meta">
+          <span id="memberStepLabel">خطوة 1 من 3</span>
+          <span id="memberStepTag">الاسم</span>
+        </div>
+        <div class="step-progress-bars" aria-hidden="true">
+          <div class="step-bar-seg active" data-seg="1"></div>
+          <div class="step-bar-seg" data-seg="2"></div>
+          <div class="step-bar-seg" data-seg="3"></div>
+        </div>
+      </div>
+
+      <form id="addFamilyForm" novalidate>
+        <div class="add-step active" data-step="1">
+          <div class="wizard-illus-wrap" aria-hidden="true">
+            <svg class="wizard-illus" viewBox="0 0 120 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 72H108" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M26 72V28L60 10L94 28V72" fill="var(--surface)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <rect x="46" y="42" width="28" height="30" rx="6" fill="var(--surface-subtle)" stroke="currentColor" stroke-width="1.6"/>
+              <line x1="60" y1="42" x2="60" y2="72" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="55" cy="57" r="1.8" fill="currentColor"/>
+              <circle cx="65" cy="57" r="1.8" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="step-prompt wizard-step-centered">مين الشخص اللي عاوز تضيفه؟</div>
+          <div class="step-hint wizard-step-centered">اكتب اسمه زي ما تحب يظهر في سجل البوابة</div>
+          <label class="field-label" for="memberName">الاسم الكامل</label>
+          <input class="field-input" id="memberName" type="text" placeholder="مثال: سارة أحمد" minlength="2" maxlength="80" autocomplete="off">
+          <div class="step-error" id="errStep1" role="alert"></div>
+        </div>
+
+        <div class="add-step" data-step="2">
+          <div class="wizard-illus-wrap" aria-hidden="true">
+            <svg class="wizard-illus" viewBox="0 0 120 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 72H102" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="28" y="24" width="32" height="48" rx="6" fill="var(--surface-subtle)" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="44" cy="40" r="7" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M33 60C33 54 37.5 51 44 51C50.5 51 55 54 55 60" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <rect x="64" y="34" width="28" height="38" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="78" cy="48" r="5" fill="var(--surface-subtle)" stroke="currentColor" stroke-width="1.6"/>
+              <line x1="78" y1="53" x2="78" y2="62" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="step-prompt wizard-step-centered" id="rolePrompt">صفته إيه؟</div>
+          <div class="step-hint wizard-step-centered">اختار هل هو فرد من العيلة ولا مأجر</div>
+          <div class="role-options" id="roleOptions">
+            <button type="button" class="role-card-btn active" data-member-type="owner" aria-pressed="true">
+              <i data-lucide="users" style="width:22px;height:22px;stroke-width:1.85;"></i>
+              <span>فرد من العيلة</span>
+            </button>
+            <button type="button" class="role-card-btn" data-member-type="tenant" aria-pressed="false">
+              <i data-lucide="key-round" style="width:22px;height:22px;stroke-width:1.85;"></i>
+              <span>مأجر</span>
+            </button>
+          </div>
+          <div class="step-error" id="errStep2" role="alert"></div>
+        </div>
+
+        <div class="add-step" data-step="3">
+          <div class="wizard-illus-wrap" aria-hidden="true">
+            <svg class="wizard-illus" viewBox="0 0 120 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 72H102" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="34" y="32" width="52" height="40" rx="10" fill="var(--surface-subtle)" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M46 32V23C46 15.268 52.268 9 60 9C67.732 9 74 15.268 74 23V32" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="60" cy="49" r="5" fill="var(--surface)" stroke="currentColor" stroke-width="1.8"/>
+              <line x1="60" y1="54" x2="60" y2="61" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="step-prompt wizard-step-centered" id="invitePrompt">باقي خطوة واحدة</div>
+          <div class="step-hint wizard-step-centered" id="inviteHint">
+            أنشئ رابط دعوة صالحًا لمدة 24 ساعة. العضو سيحدد كلمة مروره بنفسه.
+          </div>
+          <div class="step-error" id="errStep3" role="alert"></div>
+          <div class="family-invite-result wizard-invite-result" id="wizardInviteResult" hidden>
+            <div class="card-title" id="wizardInviteResultTitle">رابط الدعوة جاهز</div>
+            <p class="card-sub">أرسله للعضو؛ سيُلغى تلقائيًا بعد 24 ساعة أو بعد استخدامه.</p>
+            <div class="invite-link-row">
+              <input class="field-input" id="wizardInviteUrl" type="text" readonly aria-label="رابط دعوة عضو العائلة">
+              <button type="button" class="pill-btn-ghost" id="copyWizardInvite">نسخ الرابط</button>
+            </div>
+            <p class="list-sub" id="wizardInviteExpiry"></p>
+          </div>
+        </div>
+
+        <div class="step-actions" id="wizardActions">
+          <button type="button" class="pill-btn-ghost" id="stepBackBtn" style="visibility:hidden;">
+            <i data-lucide="arrow-right" style="width:17px;height:17px;stroke-width:2;"></i>
+            <span>رجوع</span>
+          </button>
+          <button type="submit" class="pill-btn-primary" id="stepNextBtn">
+            <span id="stepNextText">التالي</span>
+            <i data-lucide="arrow-left" style="width:18px;height:18px;stroke-width:2;"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./assets/js/resident/account-page.js?v=2" defer></script>
+</body>
+</html>

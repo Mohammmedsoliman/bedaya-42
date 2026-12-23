@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-auth-route="admin">
+<head>
+  <script>document.documentElement.classList.add('auth-pending', 'page-loading');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="../assets/css/core/page-loading.css?v=1">
+  <script src="../assets/js/core/page-loading.js?v=1"></script>
+  <script src="../assets/js/core/service-worker-client.js?v=1" defer></script>
+  <title>إدارة الاشتراكات والصيانة · لوحة الأدمن</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg?v=2">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#111111">
+  <link rel="stylesheet" href="../assets/css/core/fonts.css">
+  <script src="../assets/vendor/lucide.js" defer></script>
+  <link rel="stylesheet" href="./assets/css/pages/admin-payments.css?v=3">
+  <link rel="stylesheet" href="./assets/css/pages/admin-page-nav.css">
+  <script src="../assets/vendor/supabase.js" defer></script>
+  <script src="../assets/js/core/supabase-config.js" defer></script>
+  <script src="../assets/js/core/auth-guard.js?v=7" defer></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="admin-page-shell">
+    <aside class="admin-page-sidebar" aria-label="القائمة الجانبية للأدمن">
+      <div>
+        <div class="admin-page-brand">
+          <div class="admin-page-logo"><i data-lucide="shield-check" style="width:20px;height:20px;"></i></div>
+          <div>
+            <div class="admin-page-brand-title">لوحة الأدمن</div>
+            <div class="admin-page-brand-sub">عمارة ٤٢ · كمبوند بداية</div>
+          </div>
+        </div>
+        <nav class="admin-page-sidebar-nav" aria-label="صفحات الإدارة">
+          <a href="index.html"><i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i><span>الإحصائيات</span></a>
+          <a href="index.html?screen=units"><i data-lucide="building-2" style="width:18px;height:18px;"></i><span>الشقق والصلاحيات</span></a>
+          <a href="index.html?screen=broadcast"><i data-lucide="megaphone" style="width:18px;height:18px;"></i><span>الإشعارات</span></a>
+          <a href="payments.html" aria-current="page"><i data-lucide="credit-card" style="width:18px;height:18px;"></i><span>المدفوعات</span></a>
+          <a href="audit-logs.html"><i data-lucide="history" style="width:18px;height:18px;"></i><span>سجل النشاط</span></a>
+          <a href="settings.html"><i data-lucide="settings-2" style="width:18px;height:18px;"></i><span>الإعدادات</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="admin-page-content">
+      <div class="page-wrap">
+    <header class="page-header">
+      <div class="header-left">
+        <a href="index.html" class="icon-btn" aria-label="العودة للوحة الأدمن" title="العودة للوحة الأدمن">
+          <i data-lucide="arrow-right" style="width:19px;height:19px;stroke-width:2;"></i>
+        </a>
+        <div>
+          <h1 class="page-title">إدارة الاشتراكات والصيانة</h1>
+          <p class="page-sub">مدفوعات صيانة الشقق · <span id="billingPeriod">جارٍ تحميل الشهر…</span></p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="manage-expenses-btn" id="manageExpensesBtn"
+          aria-haspopup="dialog" aria-expanded="false">
+          <i data-lucide="receipt-text" style="width:17px;height:17px;"></i>
+          <span>إدارة المصاريف</span>
+        </button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">
+          <i data-lucide="moon" style="width:19px;height:19px;stroke-width:1.9;"></i>
+        </button>
+      </div>
+    </header>
+
+    <div id="adminPaymentsError" class="payments-error" role="alert" hidden></div>
+
+    <div class="payments-toolbar" aria-label="اختيار الشهر وتصدير الكشف">
+      <div class="month-picker">
+        <button type="button" class="month-nav-btn" id="prevMonthBtn" aria-label="الشهر السابق" title="الشهر السابق">
+          <i data-lucide="chevron-right" style="width:17px;height:17px;"></i>
+        </button>
+        <input type="month" id="billingMonthInput" class="month-input" aria-label="اختيار شهر الفوترة">
+        <button type="button" class="month-nav-btn" id="nextMonthBtn" aria-label="الشهر التالي" title="الشهر التالي">
+          <i data-lucide="chevron-left" style="width:17px;height:17px;"></i>
+        </button>
+        <button type="button" class="month-reset-btn" id="currentMonthBtn" hidden>الشهر الحالي</button>
+      </div>
+
+      <div class="export-actions">
+        <button type="button" class="export-btn" id="exportExcelBtn" disabled>
+          <i data-lucide="file-spreadsheet" style="width:15px;height:15px;"></i>
+          <span>تصدير Excel</span>
+        </button>
+        <button type="button" class="export-btn" id="exportPdfBtn" disabled>
+          <i data-lucide="printer" style="width:15px;height:15px;"></i>
+          <span>تصدير PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">إجمالي المحصّل</div>
+        <div class="kpi-value success" id="kpiCollected">0 ج.م</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">شقق مدفوعة</div>
+        <div class="kpi-value" id="kpiPaidCount">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">شقق متأخرة (مستحق)</div>
+        <div class="kpi-value danger" id="kpiDueCount">0</div>
+      </div>
+    </div>
+
+    <div class="payments-search-wrap">
+      <i data-lucide="search" aria-hidden="true" style="width:17px;height:17px;"></i>
+      <input type="search" id="unitSearchInput" class="payments-search-input"
+        placeholder="ابحث برقم الشقة أو اسم المالك..." aria-label="ابحث برقم الشقة أو اسم المالك"
+        autocomplete="off">
+    </div>
+
+    <div class="filter-row" id="adminFilters">
+      <button type="button" class="filter-pill active" data-filter="all">الكل</button>
+      <button type="button" class="filter-pill" data-filter="paid">مدفوع</button>
+      <button type="button" class="filter-pill" data-filter="due">مستحق / متأخر</button>
+    </div>
+
+    <div class="card" id="adminUnitsList" aria-live="polite">
+      <div class="payments-message">جارٍ تحميل بيانات الشقق من قاعدة البيانات…</div>
+    </div>
+      </div>
+    </main>
+
+    <div class="expenses-modal-backdrop" id="expensesModal" aria-hidden="true" hidden>
+      <section class="expenses-modal" role="dialog" aria-modal="true"
+        aria-labelledby="expensesModalTitle" tabindex="-1">
+        <header class="expenses-modal-header">
+          <div>
+            <h2 id="expensesModalTitle">إدارة مصاريف الشقق</h2>
+            <p>الدورة الحالية: <span id="modalBillingPeriod">جارٍ التحميل…</span></p>
+          </div>
+          <button type="button" class="icon-btn" id="expensesModalClose"
+            aria-label="إغلاق إدارة المصاريف">
+            <i data-lucide="x" style="width:19px;height:19px;"></i>
+          </button>
+        </header>
+
+        <div class="expenses-modal-content">
+          <div class="expense-panel maintenance-panel">
+            <div class="expense-panel-heading">
+              <div>
+                <h3>صيانة العمارة</h3>
+                <p>قيمة موحدة لكل الشقق، وتسري على الشهر الحالي والشهور القادمة.</p>
+              </div>
+              <span class="expense-scope-badge">كل الشقق</span>
+            </div>
+            <form id="maintenanceFeeForm" class="maintenance-fee-form">
+              <label for="maintenanceFeeAmount">قيمة الصيانة الشهرية · ج.م</label>
+              <div class="maintenance-fee-controls">
+                <input id="maintenanceFeeAmount" type="number" min="0" max="99999999.99"
+                  step="0.01" required>
+                <button type="submit" class="expense-primary-btn" id="maintenanceFeeSave">
+                  حفظ قيمة الصيانة
+                </button>
+              </div>
+              <p class="expense-form-message" id="maintenanceFeeMessage" role="status"></p>
+            </form>
+          </div>
+
+          <div class="expense-panel">
+            <div class="expense-panel-heading">
+              <div>
+                <h3 id="expenseEditorTitle">إضافة مصروف جديد</h3>
+                <p>مثال: إنترنت، مياه، أو أي مصروف إضافي لهذه الدورة.</p>
+              </div>
+              <button type="button" class="fee-action-btn" id="cancelExpenseEdit" hidden>
+                إلغاء التعديل
+              </button>
+            </div>
+            <form id="additionalFeeForm" class="expense-editor-form">
+              <label>
+                <span>اسم المصروف</span>
+                <input id="additionalFeeLabel" type="text" maxlength="60"
+                  placeholder="مثال: إنترنت" required>
+              </label>
+              <label>
+                <span>المبلغ لكل شقة · ج.م</span>
+                <input id="additionalFeeAmount" type="number" min="0.01"
+                  max="99999999.99" step="0.01" placeholder="0.00" required>
+              </label>
+
+              <fieldset class="expense-target-options">
+                <legend>على أي شقق ينزل المصروف؟</legend>
+                <label class="expense-radio-option">
+                  <input type="radio" name="expenseTarget" id="targetAllApartments"
+                    value="all" checked>
+                  <span>كل الشقق مرة واحدة</span>
+                </label>
+                <label class="expense-radio-option">
+                  <input type="radio" name="expenseTarget" id="targetSelectedApartments"
+                    value="selected">
+                  <span>شقق معينة</span>
+                </label>
+              </fieldset>
+
+              <div class="apartment-selection" id="selectedApartmentFields" hidden>
+                <div class="apartment-selection-heading">
+                  <span>حدد الشقق المستهدفة</span>
+                  <span class="apartment-selection-meta" id="apartmentSelectionMeta"></span>
+                  <button type="button" id="selectAllApartments">تحديد الكل</button>
+                  <button type="button" id="clearApartmentSelection">مسح التحديد</button>
+                </div>
+                <div class="apartment-search-wrap">
+                  <i data-lucide="search" style="width:16px;height:16px;"></i>
+                  <input id="apartmentSearchInput" type="search" inputmode="numeric"
+                    placeholder="ابحث برقم الشقة (مثال: 101 أو 302)..." autocomplete="off">
+                </div>
+                <div class="apartment-checkbox-list" id="apartmentCheckboxList"></div>
+                <p class="apartment-search-empty" id="apartmentSearchEmptyMessage"
+                  role="status" hidden></p>
+              </div>
+
+              <div class="expense-editor-actions">
+                <button type="submit" class="expense-primary-btn" id="additionalFeeSave">
+                  إضافة المصروف
+                </button>
+                <p class="expense-form-message" id="additionalFeeMessage" role="status"></p>
+              </div>
+            </form>
+          </div>
+
+          <div class="expense-panel">
+            <div class="expense-panel-heading">
+              <div>
+                <h3>المصاريف الإضافية المسجلة</h3>
+                <p>تعديل المجموعة يغير قيمتها للشقق المحددة بها فقط.</p>
+              </div>
+            </div>
+            <div id="apartmentExpensesList" class="apartment-expenses-list" aria-live="polite">
+              <div class="payments-message">جارٍ تحميل المصاريف…</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <nav class="admin-page-bottom-nav" aria-label="التنقل بين صفحات الأدمن">
+      <a href="index.html?screen=overview"><i data-lucide="layout-dashboard" style="width:20px;height:20px;"></i><span>الإحصائيات</span></a>
+      <a href="index.html?screen=units"><i data-lucide="building-2" style="width:20px;height:20px;"></i><span>الشقق</span></a>
+      <a href="index.html?screen=broadcast"><i data-lucide="megaphone" style="width:20px;height:20px;"></i><span>الإشعارات</span></a>
+      <a href="payments.html" aria-current="page"><i data-lucide="credit-card" style="width:20px;height:20px;"></i><span>المدفوعات</span></a>
+      <a href="audit-logs.html"><i data-lucide="history" style="width:20px;height:20px;"></i><span>السجل</span></a>
+      <a href="settings.html"><i data-lucide="settings-2" style="width:20px;height:20px;"></i><span>الإعدادات</span></a>
+    </nav>
+  </div>
+
+  <section id="printReport" class="print-report" aria-hidden="true"></section>
+
+  <script src="../assets/js/core/xlsx-export.js?v=2" defer></script>
+  <script src="assets/js/pages/admin-payments.js?v=7" defer></script>
+</body>
+</html>

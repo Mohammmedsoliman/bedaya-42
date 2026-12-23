@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script>document.documentElement.classList.add('page-loading');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="./assets/css/core/page-loading.css?v=1">
+  <script src="./assets/js/core/page-loading.js?v=1"></script>
+  <script src="./assets/js/core/service-worker-client.js?v=1" defer></script>
+  <meta name="theme-color" content="#F4F4F4">
+  <title>الصفحة غير موجودة · عمارة ٤٢</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="./assets/icons/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="mask-icon" href="./assets/icons/safari-pinned-tab.svg" color="#17183B">
+  <link rel="stylesheet" href="./assets/css/core/fonts.css">
+  <link rel="stylesheet" href="./assets/css/pages/not-found.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand" aria-label="العودة للرئيسية">
+      <span class="brand-logo">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 27V13L16 5L27 13V27"/>
+          <path d="M12 27V17H20V27"/>
+        </svg>
+      </span>
+      <span>
+        <div class="brand-title">عمارة ٤٢</div>
+        <div class="brand-sub">كمبوند بداية</div>
+      </span>
+    </a>
+
+    <button type="button" class="theme-toggle-btn" id="themeBtn" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">
+      <i data-lucide="moon" style="width:19px;height:19px;stroke-width:1.9;"></i>
+    </button>
+  </header>
+
+  <main class="page-wrap">
+    <section class="error-card" aria-label="خطأ 404">
+      <svg class="error-illus" viewBox="0 0 180 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M18 104H162" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M40 104V40L90 12L140 40V104" fill="var(--surface)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="68" y="58" width="44" height="46" rx="8" fill="var(--surface-subtle)" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 4"/>
+        <line x1="90" y1="58" x2="90" y2="104" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="82" cy="81" r="2.2" fill="currentColor"/>
+        <circle cx="98" cy="81" r="2.2" fill="currentColor"/>
+        <text x="90" y="45" text-anchor="middle" fill="var(--muted)" font-family="Tajawal, sans-serif" font-size="14" font-weight="800">404</text>
+      </svg>
+
+      <div class="error-code">
+        <i data-lucide="compass" style="width:14px;height:14px;stroke-width:2.1;"></i>
+        <span>خطأ 404</span>
+      </div>
+
+      <h1 class="error-title">الصفحة دي مش موجودة</h1>
+      <p class="error-desc">
+        الرابط اللي فتحته اتنقل أو مش مظبوط. تقدر ترجع للرئيسية وتتحكم في البوابة الرئيسية أو تشوف أرقام العمارة المهمة.
+      </p>
+
+      <div class="actions">
+        <a href="index.html" class="pill-btn-primary">
+          <i data-lucide="home" style="width:18px;height:18px;stroke-width:2;"></i>
+          <span>العودة للرئيسية</span>
+        </a>
+        <a href="guide.html" class="pill-btn-ghost">
+          <i data-lucide="phone" style="width:17px;height:17px;stroke-width:1.9;"></i>
+          <span>أرقام مهمة للعمارة</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script src="./assets/js/pages/not-found.js" defer></script>
+</body>
+</html>

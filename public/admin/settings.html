@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-auth-route="admin">
+<head>
+  <script>document.documentElement.classList.add('auth-pending', 'page-loading');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>إعدادات العمارة · عمارة ٤٢</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../assets/icons/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg?v=2">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#111111">
+  <link rel="stylesheet" href="../assets/css/core/fonts.css">
+  <link rel="stylesheet" href="../assets/css/core/page-loading.css?v=1">
+  <link rel="stylesheet" href="../assets/css/pages/admin-settings.css">
+  <link rel="stylesheet" href="./assets/css/pages/admin-page-nav.css">
+  <script src="../assets/js/core/page-loading.js?v=1"></script>
+  <script src="../assets/js/core/service-worker-client.js?v=1" defer></script>
+  <script src="../assets/vendor/lucide.js" defer></script>
+  <script src="../assets/vendor/supabase.js" defer></script>
+  <script src="../assets/js/core/supabase-config.js" defer></script>
+  <script src="../assets/js/core/auth-guard.js?v=7" defer></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="admin-page-shell">
+    <aside class="admin-page-sidebar" aria-label="القائمة الجانبية للأدمن">
+      <div>
+        <div class="admin-page-brand">
+          <div class="admin-page-logo"><i data-lucide="shield-check" style="width:20px;height:20px;"></i></div>
+          <div>
+            <div class="admin-page-brand-title">لوحة الأدمن</div>
+            <div class="admin-page-brand-sub">عمارة ٤٢ · كمبوند بداية</div>
+          </div>
+        </div>
+        <nav class="admin-page-sidebar-nav" aria-label="صفحات الإدارة">
+          <a href="index.html?screen=overview"><i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i><span>الإحصائيات</span></a>
+          <a href="index.html?screen=units"><i data-lucide="building-2" style="width:18px;height:18px;"></i><span>الشقق والصلاحيات</span></a>
+          <a href="index.html?screen=broadcast"><i data-lucide="megaphone" style="width:18px;height:18px;"></i><span>الإشعارات</span></a>
+          <a href="payments.html"><i data-lucide="credit-card" style="width:18px;height:18px;"></i><span>المدفوعات</span></a>
+          <a href="audit-logs.html"><i data-lucide="history" style="width:18px;height:18px;"></i><span>سجل النشاط</span></a>
+          <a href="settings.html" aria-current="page"><i data-lucide="settings-2" style="width:18px;height:18px;"></i><span>الإعدادات</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="admin-page-content">
+      <div class="page-wrap">
+    <header class="page-header">
+      <div class="header-left">
+        <a href="index.html" class="icon-btn" aria-label="العودة للوحة الأدمن" title="العودة للوحة الأدمن">
+          <i data-lucide="arrow-right" style="width:19px;height:19px;stroke-width:2;"></i>
+        </a>
+        <div>
+          <h1 class="page-title">إعدادات العمارة</h1>
+          <p class="page-sub">كود التسجيل · وضع الصيانة</p>
+        </div>
+      </div>
+
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">
+        <i data-lucide="moon" style="width:19px;height:19px;stroke-width:1.9;"></i>
+      </button>
+    </header>
+
+    <div id="settingsError" class="settings-error" role="alert" hidden></div>
+
+    <section class="card" aria-label="إدارة كود التسجيل">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-icon">
+            <i data-lucide="key-round" style="width:20px;height:20px;stroke-width:1.9;"></i>
+          </div>
+          <div>
+            <div class="card-title">كود التسجيل</div>
+            <div class="card-sub">الحالة الحقيقية لكود التسجيل المحفوظ في النظام</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="secret-display">
+        <div>
+          <div class="secret-label">الكود الحالي</div>
+          <div class="secret-value" id="currentSecretCode">جار تحميل الكود…</div>
+        </div>
+        <div class="secret-actions">
+          <button type="button" class="btn-mini" id="copySecretBtn" disabled>
+            <i data-lucide="copy" style="width:14px;height:14px;"></i>
+            <span>نسخ الكود</span>
+          </button>
+          <button type="button" class="btn-mini dark" id="generateSecretBtn" disabled>
+            <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+            <span>توليد كود</span>
+          </button>
+        </div>
+      </div>
+
+      <form id="customSecretForm" class="manual-code-row">
+        <div>
+          <label class="field-label" for="customSecretInput">أعد إدخال الكود الحالي أو اكتب كودًا جديدًا (4 إلى 128 حرفًا)</label>
+          <input
+            type="text"
+            class="field-input"
+            id="customSecretInput"
+            placeholder="مثال: B42-990"
+            minlength="4"
+            maxlength="128"
+            autocomplete="off"
+            autocapitalize="characters"
+            required
+            disabled
+          >
+        </div>
+        <button type="submit" class="pill-btn-primary" id="saveSecretBtn" style="width:auto;padding:0 24px;height:48px;" disabled>
+          حفظ الكود
+        </button>
+      </form>
+
+      <div class="hint-box">
+        <i data-lucide="info" style="width:15px;height:15px;flex-shrink:0;margin-top:2px;"></i>
+        <span id="secretCodeHint">الكود محفوظ بتجزئة للتحقق ونسخة مشفّرة للعرض الإداري. قد يحتاج الكود القديم إلى تعيين جديد لأنه كان محفوظًا كتجزئة فقط.</span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="وضع صيانة النظام">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-icon">
+            <i data-lucide="wrench" style="width:20px;height:20px;stroke-width:1.9;"></i>
+          </div>
+          <div>
+            <div class="card-title">وضع الصيانة</div>
+            <div class="card-sub">يمنع فتح البوابة من تصاريح الضيوف أثناء الصيانة، ويسمح بأوامر الإغلاق</div>
+          </div>
+        </div>
+        <span class="status-badge maint" id="maintBadge" hidden>مفعّل الآن</span>
+      </div>
+
+      <div class="setting-row" id="maintRow">
+        <div>
+          <div class="maintenance-title">حالة النظام</div>
+          <div class="maintenance-description" id="maintenanceStatusText">جار تحميل الحالة…</div>
+        </div>
+        <label class="switch" aria-label="تفعيل أو إيقاف وضع الصيانة">
+          <input type="checkbox" id="maintenanceToggle" disabled>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+  </div>
+
+    </main>
+
+    <nav class="admin-page-bottom-nav" aria-label="التنقل بين صفحات الأدمن">
+      <a href="index.html?screen=overview"><i data-lucide="layout-dashboard" style="width:20px;height:20px;"></i><span>الإحصائيات</span></a>
+      <a href="index.html?screen=units"><i data-lucide="building-2" style="width:20px;height:20px;"></i><span>الشقق</span></a>
+      <a href="index.html?screen=broadcast"><i data-lucide="megaphone" style="width:20px;height:20px;"></i><span>الإشعارات</span></a>
+      <a href="payments.html"><i data-lucide="credit-card" style="width:20px;height:20px;"></i><span>المدفوعات</span></a>
+      <a href="audit-logs.html"><i data-lucide="history" style="width:20px;height:20px;"></i><span>السجل</span></a>
+      <a href="settings.html" aria-current="page"><i data-lucide="settings-2" style="width:20px;height:20px;"></i><span>الإعدادات</span></a>
+    </nav>
+  </div>
+
+  <script src="../assets/js/pages/admin-settings.js" defer></script>
+</body>
+</html>

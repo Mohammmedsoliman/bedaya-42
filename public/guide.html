@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script>document.documentElement.dataset.authRoute = 'resident'; document.documentElement.classList.add('auth-pending', 'page-loading');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="./assets/css/core/page-loading.css?v=1">
+  <script src="./assets/js/core/page-loading.js?v=1"></script>
+  <script src="./assets/js/core/service-worker-client.js?v=1" defer></script>
+  <title>أرقام مهمة · عمارة ٤٢</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="./assets/icons/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="mask-icon" href="./assets/icons/safari-pinned-tab.svg" color="#17183B">
+  <meta name="theme-color" content="#111111">
+  <link rel="stylesheet" href="./assets/css/core/fonts.css">
+  <script src="./assets/vendor/lucide.js" defer></script>
+  <script src="./assets/vendor/supabase.js" defer></script>
+  <script src="./assets/js/core/supabase-config.js" defer></script>
+  <script src="./assets/js/core/auth-guard.js?v=7" defer></script>
+  <script src="./assets/js/resident/notifications.js" defer></script>
+  <link rel="stylesheet" href="./assets/css/pages/guide.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="page-wrap">
+    <header class="page-header">
+      <div class="header-left">
+        <a href="index.html" class="icon-btn" aria-label="العودة للرئيسية" title="العودة للرئيسية">
+          <i data-lucide="arrow-right" style="width:19px;height:19px;stroke-width:2;"></i>
+        </a>
+        <div>
+          <h1 class="page-title">أرقام مهمة</h1>
+          <p class="page-sub">دليل عمارة ٤٢ · كمبوند بداية</p>
+        </div>
+      </div>
+
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">
+        <i data-lucide="moon" style="width:19px;height:19px;stroke-width:1.9;"></i>
+      </button>
+    </header>
+
+    <!-- Hero Card with Architectural Line-Art SVG -->
+    <section class="hero-card" aria-label="نبذة عن الدليل">
+      <div>
+        <div class="hero-title">كل أرقام العمارة في مكان واحد</div>
+        <div class="hero-desc">تواصل مباشرة مع أمن البوابة، إدارة الكمبوند، فنيي الصيانة، وأرقام الطوارئ بضغطة واحدة أو انسخ الرقم لمشاركته.</div>
+      </div>
+      <svg class="hero-illus" viewBox="0 0 120 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12 72H108" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M24 72V28L56 10L88 28V72" fill="var(--surface)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="44" y="42" width="24" height="30" rx="5" fill="var(--surface-subtle)" stroke="currentColor" stroke-width="1.6"/>
+        <rect x="74" y="34" width="26" height="38" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="87" cy="46" r="4" fill="var(--surface-subtle)" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="81" y1="56" x2="93" y2="56" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="81" y1="62" x2="93" y2="62" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </section>
+
+    <!-- Category Filters -->
+    <div class="filter-row" id="categoryFilters">
+      <button class="filter-pill active" data-cat="all">الكل</button>
+      <button class="filter-pill" data-cat="إدارة">الإدارة والأمن</button>
+      <button class="filter-pill" data-cat="صيانة">الصيانة والمرافق</button>
+      <button class="filter-pill" data-cat="طوارئ">الطوارئ</button>
+    </div>
+
+    <div id="directoryContainer"></div>
+  </div>
+
+  <script src="./assets/js/pages/guide.js" defer></script>
+</body>
+</html>

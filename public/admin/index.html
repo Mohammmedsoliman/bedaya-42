@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script>document.documentElement.classList.add('auth-pending', 'page-loading');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="../assets/css/core/page-loading.css?v=1">
+  <script src="../assets/js/core/page-loading.js?v=1"></script>
+  <script src="../assets/js/core/service-worker-client.js?v=1" defer></script>
+  <title>لوحة الأدمن · عمارة ٤٢</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../assets/icons/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/icons/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="mask-icon" href="../assets/icons/safari-pinned-tab.svg" color="#17183B">
+  <meta name="theme-color" content="#111111">
+  <link rel="stylesheet" href="../assets/css/core/fonts.css">
+  <script src="../assets/vendor/lucide.js" defer></script>
+  <script src="../assets/vendor/chart.umd.min.js" defer></script>
+  <script src="../assets/vendor/supabase.js" defer></script>
+  <script src="../assets/js/core/supabase-config.js" defer></script>
+  <script src="../assets/js/core/auth-guard.js?v=7" defer></script>
+  <link rel="stylesheet" href="../assets/css/pages/admin.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Isolated Admin Login Screen -->
+  <section id="adminLoginScreen" class="admin-login-screen" aria-label="تسجيل دخول الإدارة">
+    <div class="admin-login-card">
+      <div class="admin-login-logo">
+        <i data-lucide="shield-check" style="width:26px;height:26px;stroke-width:2;"></i>
+      </div>
+      <h1 class="admin-login-title">بوابة الإدارة</h1>
+      <p class="admin-login-sub">منطقة معزولة خاصة بمدير عمارة ٤٢ فقط</p>
+
+      <form id="adminLoginForm" class="admin-login-form">
+        <div>
+          <label class="field-label" for="adminUser">معرّف دخول الإدارة</label>
+          <input type="text" class="field-input" id="adminUser" placeholder="مثال: admin-01" required autocomplete="username">
+        </div>
+        <div>
+          <label class="field-label" for="adminPass">كلمة مرور الأدمن</label>
+          <input type="password" class="field-input" id="adminPass" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <div id="adminLoginError" class="admin-login-error"></div>
+        <button type="submit" class="pill-btn-primary">
+          <i data-lucide="log-in" style="width:17px;height:17px;"></i>
+          <span>دخول للوحة التحكم</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <div class="app-layout" id="adminAppLayout" style="display:none;">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="القائمة الجانبية للأدمن">
+      <div>
+        <div class="sidebar-brand">
+          <div class="topbar-logo">
+            <i data-lucide="shield-check" style="width:20px;height:20px;stroke-width:2;"></i>
+          </div>
+          <div>
+            <div class="topbar-title">لوحة الأدمن</div>
+            <div class="topbar-sub">عمارة ٤٢ · كمبوند بداية</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button class="side-btn active" data-screen="overview">
+            <i data-lucide="layout-dashboard" style="width:18px;height:18px;stroke-width:1.85;"></i>
+            <span>نظرة عامة وإحصائيات</span>
+          </button>
+          <button class="side-btn" data-screen="units">
+            <i data-lucide="building-2" style="width:18px;height:18px;stroke-width:1.85;"></i>
+            <span>الشقق والصلاحيات</span>
+          </button>
+          <button class="side-btn" data-screen="broadcast">
+            <i data-lucide="megaphone" style="width:18px;height:18px;stroke-width:1.85;"></i>
+            <span>إرسال إشعارات</span>
+          </button>
+          <a class="side-btn admin-page-link" href="payments.html">
+            <i data-lucide="credit-card" style="width:18px;height:18px;stroke-width:1.85;"></i>
+            <span>المدفوعات</span>
+          </a>
+          <a class="side-btn admin-page-link" href="audit-logs.html">
+            <i data-lucide="history" style="width:18px;height:18px;stroke-width:1.85;"></i>
+            <span>سجل النشاط</span>
+          </a>
+          <a class="side-btn admin-settings-link" href="settings.html">
+            <i data-lucide="settings-2" style="width:18px;height:18px;stroke-width:1.85;"></i>
+            <span>الإعدادات</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="pill-btn-ghost" id="sideAdminLogoutBtn">
+          <i data-lucide="log-out" style="width:16px;height:16px;stroke-width:2;"></i>
+          <span>تسجيل خروج الأدمن</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="topbar-logo">
+            <i data-lucide="shield-check" style="width:19px;height:19px;stroke-width:2;"></i>
+          </div>
+          <div>
+            <div class="topbar-title">لوحة الأدمن</div>
+            <div class="topbar-sub">عمارة ٤٢</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="themeBtn" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">
+            <i data-lucide="moon" style="width:19px;height:19px;stroke-width:1.9;"></i>
+          </button>
+          <button type="button" class="icon-btn" id="mobileAdminLogoutBtn" aria-label="تسجيل خروج الأدمن" title="تسجيل خروج الأدمن">
+            <i data-lucide="log-out" style="width:19px;height:19px;stroke-width:1.9;"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-container">
+        <div id="adminDataError" role="alert" hidden style="padding:12px 16px;margin-bottom:12px;border:1px solid var(--danger);border-radius:12px;color:var(--danger);">
+          تعذر تحميل بيانات الإدارة من قاعدة البيانات.
+          <button type="button" class="btn-mini" id="retryAdminDataBtn">إعادة المحاولة</button>
+        </div>
+
+        <!-- OVERVIEW & STATS SCREEN -->
+        <section id="screen-overview" class="screen active" aria-label="نظرة عامة">
+          <div class="screen-header">
+            <div>
+              <h1 class="screen-title">نظرة عامة وإحصائيات</h1>
+              <p class="screen-sub">ملخص الحسابات والشقق والإشعارات</p>
+            </div>
+            <span class="admin-badge">
+              <i data-lucide="shield" style="width:13px;height:13px;"></i>
+              <span>صلاحية مدير العمارة</span>
+            </span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">سكان بحساب نشط</span>
+                <div class="kpi-icon"><i data-lucide="users" style="width:17px;height:17px;"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiTotalUsers">0</div>
+              <div class="kpi-sub">مرتبطين بوحدة مسجلة</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">الشقق المسجلة</span>
+                <div class="kpi-icon"><i data-lucide="building-2" style="width:17px;height:17px;"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiTotalUnits">0</div>
+              <div class="kpi-sub">إجمالي الوحدات المسجلة</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">شقق مفعّلة الدخول</span>
+                <div class="kpi-icon"><i data-lucide="check-circle-2" style="width:17px;height:17px;color:var(--success);"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiActiveUnits">0</div>
+              <div class="kpi-sub success">Access متاح</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">شقق موقوفة</span>
+                <div class="kpi-icon"><i data-lucide="ban" style="width:17px;height:17px;color:var(--danger);"></i></div>
+              </div>
+              <div class="kpi-value" id="kpiBlockedUnits">0</div>
+              <div class="kpi-sub danger">Access مغلق</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card" style="margin-bottom:0;">
+              <div class="chart-title">الحسابات النشطة حسب الشقة</div>
+              <div class="chart-sub">عدد العضويات النشطة لكل وحدة مسجلة</div>
+              <div class="chart-box">
+                <canvas id="adminActivityChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="chart-title">حالة صلاحيات الشقق</div>
+              <div class="chart-sub">نسبة الشقق المفعّلة مقابل الموقوفة</div>
+              <div class="chart-box">
+                <canvas id="adminUnitsChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:16px;font-weight:800;">أحدث الإشعارات المرسلة</div>
+                <div style="font-size:12px;color:var(--muted);">تنبيهات الصيانة والإدارة</div>
+              </div>
+              <button type="button" class="btn-mini" onclick="switchScreen('broadcast')">إرسال إشعار جديد</button>
+            </div>
+            <div id="overviewRecentNotifs"></div>
+          </div>
+        </section>
+
+        <!-- UNITS ACCESS CONTROL SCREEN -->
+        <section id="screen-units" class="screen" aria-label="الشقق والصلاحيات">
+          <div class="screen-header">
+            <div>
+              <h1 class="screen-title">الشقق والصلاحيات</h1>
+              <p class="screen-sub">تفعيل أو إيقاف دخول أي شقة للبوابة الرئيسية فوراً</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <form id="createApartmentForm" class="admin-create-apartment-form">
+              <div>
+                <label class="field-label" for="newApartmentNumber">رقم الشقة</label>
+                <input type="text" class="field-input" id="newApartmentNumber" maxlength="32" required autocomplete="off">
+              </div>
+              <div>
+                <label class="field-label" for="newApartmentDescription">وصف (اختياري)</label>
+                <input type="text" class="field-input" id="newApartmentDescription" maxlength="160" autocomplete="off">
+              </div>
+              <button type="submit" class="pill-btn-primary" id="createApartmentBtn">
+                <i data-lucide="plus" style="width:17px;height:17px;"></i>
+                <span>إضافة شقة</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="controls-bar">
+            <div class="search-wrap">
+              <i data-lucide="search" style="width:17px;height:17px;"></i>
+              <input type="text" class="field-input" id="unitSearchInput" placeholder="ابحث برقم الشقة أو اسم المالك...">
+            </div>
+            <div class="filter-row" id="unitFilters">
+              <button type="button" class="filter-pill active" data-filter="all">الكل</button>
+              <button type="button" class="filter-pill" data-filter="active">مفعّلة</button>
+              <button type="button" class="filter-pill" data-filter="blocked">موقوفة</button>
+            </div>
+          </div>
+
+          <div class="card" id="unitsListContainer"></div>
+        </section>
+
+        <!-- BROADCAST NOTIFICATIONS SCREEN -->
+        <section id="screen-broadcast" class="screen" aria-label="إرسال إشعارات">
+          <div class="screen-header">
+            <div>
+              <h1 class="screen-title">إرسال إشعارات للسكان</h1>
+              <p class="screen-sub">أرسل تنبيهات الصيانة أو الإعلانات المهمة للجميع أو لشقق محددة</p>
+            </div>
+          </div>
+
+          <div class="notif-grid">
+            <div class="card">
+              <div style="font-size:16px;font-weight:800;margin-bottom:4px;">إنشاء إشعار جديد</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">سيصل الإشعار مباشرة لتطبيق السكان في قسم التنبيهات</div>
+
+              <form id="broadcastForm" style="display:flex;flex-direction:column;gap:14px;">
+                <div>
+                  <label class="field-label" for="notifType">نوع الإشعار</label>
+                  <select class="field-select" id="notifType">
+                    <option value="maintenance">صيانة (أسانسير / كهرباء / مياه)</option>
+                    <option value="security">تنبيه أمني أو بوابة</option>
+                    <option value="admin">إعلان إداري عام</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="field-label" for="notifTarget">المستهدفون</label>
+                  <select class="field-select" id="notifTarget">
+                    <option value="all">جميع سكان عمارة ٤٢</option>
+                    <option value="active">الشقق المفعّلة فقط</option>
+                    <option value="blocked">الشقق الموقوفة (تذكير بالصيانة/الاشتراك)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="field-label" for="notifTitle">عنوان الإشعار</label>
+                  <input type="text" class="field-input" id="notifTitle" placeholder="مثال: صيانة الأسانسير غداً" required>
+                </div>
+
+                <div>
+                  <label class="field-label" for="notifBody">نص الرسالة</label>
+                  <textarea class="field-textarea" id="notifBody" placeholder="اكتب تفاصيل الصيانة أو التنبيه ومواعيده..." required></textarea>
+                </div>
+
+                <button type="submit" class="pill-btn-primary">
+                  <i data-lucide="send" style="width:17px;height:17px;"></i>
+                  <span>إرسال الإشعار الآن</span>
+                </button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div style="font-size:16px;font-weight:800;margin-bottom:4px;">سجل الإشعارات المرسلة</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">آخر التنبيهات التي تم بثها للسكان</div>
+              <div id="sentNotifsList"></div>
+            </div>
+
+            <div class="card">
+              <div style="font-size:16px;font-weight:800;margin-bottom:4px;">سجل تصاريح الضيوف</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">إنشاء الدعوات وإيقافها وإلغاؤها</div>
+              <div id="guestPassAuditList"></div>
+            </div>
+
+            <div class="card">
+              <div style="font-size:16px;font-weight:800;margin-bottom:4px;">سجل دعوات أعضاء العائلة</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">إنشاء روابط الدعوة وقبولها وانتهاء صلاحيتها</div>
+              <div id="familyInviteAuditList"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="التنقل">
+      <button type="button" class="nav-btn active" data-screen="overview">
+        <i data-lucide="layout-dashboard" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>الإحصائيات</span>
+      </button>
+      <button type="button" class="nav-btn" data-screen="units">
+        <i data-lucide="building-2" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>الشقق</span>
+      </button>
+      <button type="button" class="nav-btn" data-screen="broadcast">
+        <i data-lucide="megaphone" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>الإشعارات</span>
+      </button>
+      <a class="nav-btn admin-page-link" href="payments.html" aria-label="المدفوعات">
+        <i data-lucide="credit-card" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>المدفوعات</span>
+      </a>
+      <a class="nav-btn admin-page-link" href="audit-logs.html" aria-label="سجل النشاط">
+        <i data-lucide="history" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>السجل</span>
+      </a>
+      <a class="nav-btn admin-settings-link" href="settings.html" aria-label="إعدادات النظام">
+        <i data-lucide="settings-2" style="width:20px;height:20px;stroke-width:1.9;"></i>
+        <span>الإعدادات</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="../assets/js/pages/admin.js?v=2" defer></script>
+</body>
+</html>

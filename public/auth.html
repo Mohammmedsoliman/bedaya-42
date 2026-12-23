@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script>document.documentElement.classList.add('page-loading');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="./assets/css/core/page-loading.css?v=1">
+  <script src="./assets/js/core/page-loading.js?v=1"></script>
+  <script src="./assets/js/core/service-worker-client.js?v=1" defer></script>
+  <title>تسجيل الدخول · عمارة ٤٢</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="./assets/icons/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="mask-icon" href="./assets/icons/safari-pinned-tab.svg" color="#17183B">
+  <meta name="theme-color" content="#111111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="عمارة ٤٢">
+  <link rel="stylesheet" href="./assets/css/core/fonts.css">
+  <script src="./assets/vendor/lucide.js" defer></script>
+  <script src="./assets/vendor/supabase.js" defer></script>
+  <script src="./assets/js/core/supabase-config.js" defer></script>
+  <script src="./assets/js/core/auth-guard.js?v=7" defer></script>
+  <link rel="stylesheet" href="./assets/css/pages/auth.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- First-Time Visitor Onboarding Overlay -->
+  <section id="onboardingOverlay" class="onboarding-wrapper" role="dialog" aria-modal="true" aria-label="جولة تعريفية بعمارة ٤٢">
+    <div class="onboarding-topbar">
+      <button type="button" class="theme-toggle-btn" id="onbThemeBtn" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">
+        <i data-lucide="moon" style="width:19px;height:19px;stroke-width:1.9;"></i>
+      </button>
+      <button type="button" class="skip-btn" id="onbSkipBtn">تخطي</button>
+    </div>
+
+    <div class="onboarding-card">
+      <!-- Slide 1: Welcome -->
+      <div class="onb-slide active" data-onb="1">
+        <div class="onb-illus-box" aria-hidden="true">
+          <svg class="onb-illus" viewBox="0 0 160 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 98H144" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M36 98V42L80 14L124 42V98" fill="var(--surface)" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <rect x="60" y="56" width="40" height="42" rx="8" fill="var(--surface-subtle)" stroke="currentColor" stroke-width="2"/>
+            <line x1="80" y1="56" x2="80" y2="98" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="72" cy="77" r="2.5" fill="currentColor"/>
+            <circle cx="88" cy="77" r="2.5" fill="currentColor"/>
+            <path d="M116 26C121 20 130 20 135 26" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M120 31C123 28 128 28 131 31" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="onb-title">أهلاً بيك في عمارة ٤٢</h2>
+        <p class="onb-desc">منصتك الذكية للدخول والخروج في كمبوند بداية بكل بساطة وأمان، بدون كروت أو مفاتيح زيادة.</p>
+      </div>
+
+      <!-- Slide 2: Control & Guests -->
+      <div class="onb-slide" data-onb="2">
+        <div class="onb-illus-box" aria-hidden="true">
+          <svg class="onb-illus" viewBox="0 0 160 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 98H142" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="52" y="16" width="56" height="82" rx="14" fill="var(--surface)" stroke="currentColor" stroke-width="2.2"/>
+            <rect x="64" y="28" width="32" height="5" rx="2.5" fill="var(--surface-subtle)"/>
+            <rect x="62" y="50" width="36" height="18" rx="9" fill="currentColor"/>
+            <circle cx="71" cy="59" r="5" fill="var(--surface)"/>
+            <path d="M36 46C31 53 31 63 36 70" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M124 46C129 53 129 63 124 70" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="onb-title">تحكم كامل من موبايلك</h2>
+        <p class="onb-desc">افتح البوابة الرئيسية بضغطة واحدة، واعمل تصاريح دخول مؤقتة للضيوف، وضيف أفراد عيلتك بسهولة.</p>
+      </div>
+
+      <!-- Slide 3: Registration & WhatsApp Code -->
+      <div class="onb-slide" data-onb="3">
+        <div class="onb-illus-box" aria-hidden="true">
+          <svg class="onb-illus" viewBox="0 0 160 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 98H142" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="38" y="40" width="84" height="58" rx="14" fill="var(--surface)" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M58 40V30C58 17.85 67.85 8 80 8C92.15 8 102 17.85 102 30V40" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="62" cy="69" r="4" fill="currentColor"/>
+            <circle cx="80" cy="69" r="4" fill="currentColor"/>
+            <circle cx="98" cy="69" r="4" fill="currentColor"/>
+            <path d="M110 22L116 28L128 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 class="onb-title">خطوات التسجيل في ثواني</h2>
+        <p class="onb-desc">اختار شقة واحدة أو أكتر، وأضف أرقامها لو بتملك شقق متعددة، ثم سجّل بياناتك وفعّل الحساب بالكود المثبت في جروب الواتساب.</p>
+      </div>
+
+      <!-- Pagination Dots -->
+      <div class="onb-dots" id="onbDots">
+        <span class="onb-dot active" data-dot="1"></span>
+        <span class="onb-dot" data-dot="2"></span>
+        <span class="onb-dot" data-dot="3"></span>
+      </div>
+
+      <!-- Actions -->
+      <div class="onb-actions" id="onbActions">
+        <button type="button" class="pill-btn-primary" id="onbNextBtn">
+          <span id="onbNextText">التالي</span>
+          <i data-lucide="arrow-left" style="width:18px;height:18px;stroke-width:2;"></i>
+        </button>
+        <button type="button" class="pill-btn-ghost" id="onbLoginShortcut" style="display:none;">
+          <span>عندك حساب فعلاً؟ سجل دخول</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Login View -->
+  <section id="loginView" class="login-wrapper" aria-label="تسجيل الدخول">
+    <div class="login-theme-pos">
+      <button type="button" class="theme-toggle-btn" id="loginThemeBtn" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">
+        <i data-lucide="moon" style="width:19px;height:19px;stroke-width:1.9;"></i>
+      </button>
+    </div>
+
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-mark">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 27V13L16 5L27 13V27"/>
+            <path d="M12 27V17H20V27"/>
+            <line x1="16" y1="17" x2="16" y2="27"/>
+          </svg>
+        </div>
+        <h1 class="login-title">عمارة ٤٢</h1>
+        <p class="login-sub">كمبوند بداية · نظام الدخول الذكي</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div>
+          <label class="field-label" for="loginUnit">رقم الشقة أو رقم الشقة واسم الحساب</label>
+          <input class="field-input" id="loginUnit" type="text" inputmode="text" placeholder="402 أو 402 | محمد علي" autocomplete="username" required>
+          <div class="signup-hint">صاحب الحساب الأساسي يدخل رقم الشقة فقط. الأعضاء يدخلون: رقم الشقة | اسم الحساب.</div>
+        </div>
+        <div>
+          <label class="field-label" for="loginPass">كلمة المرور</label>
+          <input class="field-input" id="loginPass" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" required>
+        </div>
+
+        <div class="login-options">
+          <label class="remember-label">
+            <input type="checkbox" id="rememberSession" checked>
+            <span>تذكر الجلسة</span>
+          </label>
+          <button type="button" class="link-btn" id="forgotPassBtn">نسيت كلمة المرور؟ تواصل مع الإدارة</button>
+        </div>
+
+        <button type="submit" class="pill-btn-primary">
+          <span>تسجيل الدخول</span>
+          <i data-lucide="arrow-left" style="width:18px;height:18px;stroke-width:2;"></i>
+        </button>
+
+        <button type="button" class="pill-btn-ghost" id="faceIdBtn">
+          <i data-lucide="scan-face" style="width:18px;height:18px;stroke-width:1.85;"></i>
+          <span>التحقق من الجلسة الحالية</span>
+        </button>
+      </form>
+
+      <div class="auth-switch-row">
+        <span>معندكش حساب؟</span>
+        <button type="button" class="link-btn" id="goSignupBtn">اعمل حساب جديد</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Sign Up View (6 Steps) -->
+  <section id="signupView" class="login-wrapper hidden" aria-label="إنشاء حساب جديد">
+    <div class="login-theme-pos">
+      <button type="button" class="theme-toggle-btn" id="signupThemeBtn" aria-label="تفعيل الوضع الداكن" title="تفعيل الوضع الداكن">
+        <i data-lucide="moon" style="width:19px;height:19px;stroke-width:1.9;"></i>
+      </button>
+    </div>
+
+    <div class="login-card">
+      <div class="login-brand" style="margin-bottom:20px;">
+        <div class="brand-mark" style="width:54px;height:54px;border-radius:18px;margin-bottom:12px;">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 27V13L16 5L27 13V27"/>
+            <path d="M12 27V17H20V27"/>
+            <line x1="16" y1="17" x2="16" y2="27"/>
+          </svg>
+        </div>
+        <h1 class="login-title" style="font-size:24px;">حساب جديد</h1>
+        <p class="login-sub">عمارة ٤٢ · كمبوند بداية</p>
+      </div>
+
+      <div id="signupProgressWrap" class="signup-progress-wrap">
+        <div class="signup-progress-meta">
+          <span id="signupStepLabel">خطوة 1 من 6</span>
+          <span id="signupStepTag">الاسم</span>
+        </div>
+        <div class="signup-progress-bars" aria-hidden="true">
+          <div class="signup-bar-seg active" data-seg="1"></div>
+          <div class="signup-bar-seg" data-seg="2"></div>
+          <div class="signup-bar-seg" data-seg="3"></div>
+          <div class="signup-bar-seg" data-seg="4"></div>
+          <div class="signup-bar-seg" data-seg="5"></div>
+          <div class="signup-bar-seg" data-seg="6"></div>
+        </div>
+      </div>
+
+      <form id="signupForm" novalidate>
+        <!-- Step 1: Full Name -->
+        <div class="signup-step active" data-step="1">
+          <div class="signup-prompt">أهلاً بيك في عمارة ٤٢! قولي اسمك إيه؟</div>
+          <div class="signup-hint">اكتب اسمك ثنائي زي ما تحب يظهر في التطبيق</div>
+          <label class="field-label" for="suName">الاسم ثنائي</label>
+          <input class="field-input" id="suName" type="text" placeholder="مثال: محمود علي" autocomplete="name">
+          <div class="signup-error" id="suNameError" role="alert"></div>
+        </div>
+
+        <!-- Step 2: Apartment ownership -->
+        <div class="signup-step signup-apartment-choice-step" data-step="2">
+          <div class="signup-prompt">عندك أكتر من شقة في عمارة ٤٢؟</div>
+          <div class="signup-hint">اختار الإجابة عشان نجهز لك بيانات الشقق.</div>
+          <div class="signup-apartment-options" role="group" aria-label="عدد الشقق">
+            <button type="button" class="signup-apartment-option" id="singleApartmentChoice"
+              aria-pressed="false">
+              <i data-lucide="key-round" aria-hidden="true"></i>
+              <span>شقة واحدة</span>
+            </button>
+            <button type="button" class="signup-apartment-option" id="multipleApartmentChoice"
+              aria-pressed="false">
+              <i data-lucide="building-2" aria-hidden="true"></i>
+              <span>أكتر من شقة</span>
+            </button>
+          </div>
+          <div class="signup-error" id="suOwnershipError" role="alert"></div>
+        </div>
+
+        <!-- Step 3: Apartment numbers -->
+        <div class="signup-step" data-step="3">
+          <div class="signup-prompt">اكتب أرقام الشقق</div>
+          <div class="signup-hint">كل شقة هتتسجل بحساب مستقل بنفس بياناتك.</div>
+          <div class="signup-apartment-fields" id="suApartmentFields" aria-live="polite">
+            <div class="signup-apartment-row">
+              <div>
+                <label class="field-label" for="suUnit0">رقم الشقة 1</label>
+                <input class="field-input signup-apartment-input" id="suUnit0" type="text"
+                  inputmode="numeric" maxlength="32" placeholder="مثال: 12" autocomplete="off">
+              </div>
+            </div>
+          </div>
+          <div class="signup-apartment-list-meta" id="suApartmentCount" aria-live="polite"></div>
+          <button type="button" class="signup-add-apartment" id="suAddApartmentBtn" hidden>
+            <i data-lucide="plus" aria-hidden="true"></i>
+            <span>ضيف شقة كمان</span>
+          </button>
+          <div class="signup-error" id="suUnitError" role="alert"></div>
+        </div>
+
+        <!-- Step 4: Phone Number -->
+        <div class="signup-step" data-step="4">
+          <div class="signup-prompt">رقم تليفونك إيه عشان نبقى على تواصل لو احتجت حاجة؟</div>
+          <div class="signup-hint">اكتب رقم موبايل مصري صحيح (01xxxxxxxxx)</div>
+          <label class="field-label" for="suPhone">رقم التليفون</label>
+          <input class="field-input" id="suPhone" type="tel" inputmode="tel" dir="ltr" style="text-align:right;" placeholder="01xxxxxxxxx" autocomplete="tel">
+          <div class="signup-error" id="suPhoneError" role="alert"></div>
+        </div>
+
+        <!-- Step 5: Password -->
+        <div class="signup-step" data-step="5">
+          <div class="signup-prompt">اعمل باسورد قوي لحسابك عشان أمان البوابة</div>
+          <div class="signup-hint">اختار باسورد 6 حروف أو أرقام على الأقل</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <label class="field-label" for="suPass">الباسورد</label>
+              <div class="password-field-wrap">
+                <input class="field-input" id="suPass" type="password" placeholder="أدخل الباسورد">
+                <button type="button" class="eye-toggle-btn" data-toggle-pass="suPass" aria-label="إظهار أو إخفاء الباسورد">
+                  <i data-lucide="eye" style="width:18px;height:18px;stroke-width:1.85;"></i>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="suPassConfirm">تأكيد الباسورد</label>
+              <div class="password-field-wrap">
+                <input class="field-input" id="suPassConfirm" type="password" placeholder="اكتب الباسورد تاني">
+                <button type="button" class="eye-toggle-btn" data-toggle-pass="suPassConfirm" aria-label="إظهار أو إخفاء تأكيد الباسورد">
+                  <i data-lucide="eye" style="width:18px;height:18px;stroke-width:1.85;"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="signup-error" id="suPassError" role="alert"></div>
+        </div>
+
+        <!-- Step 6: WhatsApp Secret Code Verification -->
+        <div class="signup-step" data-step="6">
+          <div class="signup-prompt">آخر خطوة: اكتب الكود السري اللي في جروب الواتساب</div>
+          <div class="whatsapp-hint-box">
+            <i data-lucide="shield-check" style="width:18px;height:18px;flex-shrink:0;margin-top:1px;"></i>
+            <span>ده كود التفعيل الخاص بسكان عمارة ٤٢ عشان نتأكد إنك من العمارة. هتلاقيه مثبت في جروب الواتساب.</span>
+          </div>
+          <label class="field-label" for="suSecret">الكود السري (Secret Code)</label>
+          <input class="field-input secret-code-input" id="suSecret" type="text" dir="ltr" placeholder="••••" autocomplete="off">
+          <div class="signup-error" id="suSecretError" role="alert"></div>
+        </div>
+
+        <div class="signup-actions" id="signupActions">
+          <button type="button" class="pill-btn-ghost" id="suBackBtn">
+            <i data-lucide="arrow-right" style="width:17px;height:17px;stroke-width:2;"></i>
+            <span>رجوع</span>
+          </button>
+          <button type="submit" class="pill-btn-primary" id="suNextBtn">
+            <span id="suNextBtnText">التالي</span>
+            <i data-lucide="arrow-left" style="width:18px;height:18px;stroke-width:2;"></i>
+          </button>
+        </div>
+      </form>
+
+      <div id="signupSuccessBox" class="signup-success-box" style="display:none;">
+        <div class="signup-success-icon">
+          <i data-lucide="check" style="width:34px;height:34px;stroke-width:2.5;"></i>
+        </div>
+        <div class="signup-success-title">تم تفعيل حسابك بنجاح!</div>
+        <div class="signup-success-sub" id="signupSuccessSub">نورت عمارة ٤٢، جاري تحويلك للرئيسية...</div>
+      </div>
+
+      <div class="auth-switch-row" id="signupLoginRow">
+        <span>عندك حساب فعلاً؟</span>
+        <button type="button" class="link-btn" id="goLoginBtn">سجل دخول</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="./assets/js/core/account-identity.js" defer></script>
+  <script src="./assets/js/pages/auth.js" defer></script>
+</body>
+</html>
